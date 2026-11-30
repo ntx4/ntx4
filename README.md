@@ -1,16 +1,34 @@
-## Hi there 👋
+# NTX 4
 
-<!--
-**ntx4/ntx4** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+A compact, plain-text, JSON-based score format that is easy for both humans
+and language models to write. One `.ntx` file converts to a Standard MIDI
+File and MusicXML 4.0.
 
-Here are some ideas to get you started:
+- Specification: [SPEC-ntx4.md](SPEC-ntx4.md)
+- Reference implementation: [`ntx4/`](ntx4/) (Python 3.9+)
+- Examples: [`examples/`](examples/)
+- Prompt for LLM composers: [`llm/specification.txt`](llm/specification.txt)
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Quick start
+
+```bash
+python -m ntx4 examples/ember.ntx --midi ember.mid --xml ember.musicxml --verify
+```
+
+## Example
+
+```json
+{
+  "ntx": 4, "title": "Tiny", "tempo": 120, "time": "4/4", "key": "C",
+  "length": 1,
+  "tracks": [
+    {"id": "gtr", "instrument": "guitar", "measures": ["E3:q G3:q B3:h"]},
+    {"id": "drums", "instrument": "drums",
+     "measures": ["[K,HH]:q HH:q [S,HH]:q HH:q"]}
+  ]
+}
+```
+
+## License
+
+Code: MIT. Specification: CC0
