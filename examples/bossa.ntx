@@ -1,0 +1,83 @@
+{
+  "ntx": 4,
+  "title": "Little Bossa",
+  "composer": "NTX example",
+  "tempo": 110,
+  "time": "4/4",
+  "key": "C",
+  "length": 8,
+  "changes": [
+    {"bar": 1, "section": "Theme"},
+    {"bar": 5, "section": "Variation"}
+  ],
+  "tracks": [
+    {
+      "id": "flute",
+      "instrument": "flute",
+      "name": "Flute",
+      "volume": 100,
+      "pan": 20,
+      "measures": [
+        "E5:q.(mp) D5:e E5:q G5:q",
+        "A5:h G5:q E5:q",
+        "F5:q. E5:e D5:q F5:q",
+        "D5:h B4:q G4:q",
+        "E5:q.(mf) G5:e C6:q B5:q",
+        "A5:q. G5:e E5:h",
+        "F5:q D5:q B4:q D5:q",
+        "C5:w(ferm)"
+      ]
+    },
+    {
+      "id": "guitar",
+      "instrument": "guitar-nylon",
+      "name": "Nylon Guitar",
+      "volume": 90,
+      "pan": -25,
+      "measures": [
+        "[C3,E3,G3,B3]:q.(mp) [C3,E3,G3,B3]:e r:e [C3,E3,G3,B3]:e [C3,E3,G3,B3]:q",
+        "[A2,E3,G3,C4]:q. [A2,E3,G3,C4]:e r:e [A2,E3,G3,C4]:e [A2,E3,G3,C4]:q",
+        "[D3,A3,C4,F4]:q. [D3,A3,C4,F4]:e r:e [D3,A3,C4,F4]:e [D3,A3,C4,F4]:q",
+        "[G2,B2,F3,B3]:q. [G2,B2,F3,B3]:e r:e [G2,B2,F3,B3]:e [G2,B2,F3,B3]:q",
+        "[C3,E3,G3,B3]:q.(mf) [C3,E3,G3,B3]:e r:e [C3,E3,G3,B3]:e [C3,E3,G3,B3]:q",
+        "[A2,E3,G3,C4]:q. [A2,E3,G3,C4]:e r:e [A2,E3,G3,C4]:e [A2,E3,G3,C4]:q",
+        "[D3,A3,C4,F4]:q. [D3,A3,C4,F4]:e [G2,B2,F3,B3]:q. [G2,B2,F3,B3]:e",
+        "[C3,E3,G3,B3]:w(ferm)"
+      ]
+    },
+    {
+      "id": "bass",
+      "instrument": "bass-acoustic",
+      "name": "Acoustic Bass",
+      "volume": 100,
+      "pan": 0,
+      "measures": [
+        "C2:q.(mp) G2:e C2:q G2:q",
+        "A1:q. E2:e A1:q E2:q",
+        "D2:q. A2:e D2:q A2:q",
+        "G1:q. D2:e G1:q D2:q",
+        "C2:q.(mf) G2:e C2:q G2:q",
+        "A1:q. E2:e A1:q E2:q",
+        "D2:q. A2:e G1:q. D2:e",
+        "C2:w(ferm)"
+      ]
+    },
+    {
+      "id": "drums",
+      "instrument": "drums",
+      "name": "Drums",
+      "volume": 85,
+      "pan": 0,
+      "measures": [
+        "[K,HH]:e(p) HH:e [Sx,HH]:e HH:e [K,HH]:e HH:e [Sx,HH]:e HH:e",
+        "[K,HH]:e HH:e [Sx,HH]:e HH:e [K,HH]:e HH:e [Sx,HH]:e HH:e",
+        "[K,HH]:e HH:e [Sx,HH]:e HH:e [K,HH]:e HH:e [Sx,HH]:e HH:e",
+        "[K,HH]:e HH:e [Sx,HH]:e HH:e [K,HH]:e HH:e [Sx,HH]:e HH:e",
+        "[K,HH]:e(mp) HH:e [Sx,HH]:e HH:e [K,HH]:e HH:e [Sx,HH]:e HH:e",
+        "[K,HH]:e HH:e [Sx,HH]:e HH:e [K,HH]:e HH:e [Sx,HH]:e HH:e",
+        "[K,HH]:e HH:e [Sx,HH]:e HH:e [K,HH]:e HH:e [Sx,HH]:e HH:e",
+        "[K,Rd]:w"
+      ]
+    }
+  ]
+}
