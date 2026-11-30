@@ -12,7 +12,7 @@ File and MusicXML 4.0.
 ## Quick start
 
 ```bash
-python -m ntx4 examples/ember.ntx --midi ember.mid --xml ember.musicxml --verify
+python -m ntx4 examples/bossa.ntx --midi bossa.mid --xml bossa.musicxml --verify
 ```
 
 ## Example
