@@ -19,7 +19,7 @@ at an exact path (`/tracks/0`, bar 12) when something is wrong.
 ### Is it meant to replace MIDI or MusicXML?
 
 No. It is a source format. MIDI loses spelling and notation, MusicXML is
-verbose and hard to write by hand. NTX 4 is what you author, MIDI and MusicXML
+verbose and hard to write by hand. NTX 4 is what you author; MIDI and MusicXML
 are what you export.
 
 ### Do I need to know music theory to use it?
@@ -32,8 +32,9 @@ for you, no. If you can name a genre, a key and a mood, that is enough.
 ### How long should a bar string be?
 
 Every voice in a bar must sum to exactly the bar length. In 4/4 that is 4
-quarters, so `"C4:h E4:h"`, `"C4:w"` and `"C4:q D4:q E4:q F4:q"` are all valid.
-Use rests (`r`) to fill gaps. This single rule causes most beginner errors.
+quarters, so `"C4:h E4:h"`, `"C4:w"` and `"C4:q D4:q E4:q F4:q"` are all
+valid. Use rests (`r`) to fill gaps. This single rule causes most beginner
+errors.
 
 ### Do I have to write sharps and flats every time?
 
@@ -50,8 +51,8 @@ specification, and the validator enforces it. Bass plays single notes only.
 ### How do I tie a note across a barline?
 
 Put `~` after the duration and repeat the same pitch as the first event of the
-next bar: `"A4:h~ A4:h"` then `"A4:w"`. Bar strings stay independent, so ties
-never make a bar invalid on its own.
+next bar: `"A4:h~ A4:h"` followed by `"A4:w"`. Bar strings stay independent,
+so a tie never makes a bar invalid on its own.
 
 ### How do I write two independent voices on one staff?
 
@@ -72,8 +73,8 @@ event. Do not nest tuplets, and do not put a normal note inside `3{ }`.
 ### How do I write drums?
 
 Use the drum aliases on a track whose instrument is `drums`: `K`, `S`, `HH`,
-`Cr`, `Rd`, `T1`…`FT`. Simultaneous hits go in brackets: `[K,Cr]:q`. No tuning,
-no pitch, no `gm` needed. One voice is enough for most grooves.
+`Cr`, `Rd`, `T1`…`FT`. Simultaneous hits go in brackets: `[K,Cr]:q`. No
+tuning, no pitch, and no `gm` needed. One voice is enough for most grooves.
 
 ### Can I change tempo or key in the middle?
 
@@ -83,14 +84,14 @@ Values apply until the next change. `bar` must be ascending.
 ### What time signatures are supported?
 
 Any `N/D` with N between 1 and 32 and D in 2, 4, 8 or 16. 4/4 is the
-best-tested path; odd meters work but check the output in a notation editor.
+best-tested path; odd meters work, but check the output in a notation editor.
 
-### Can I write lyrics, articulations, repeat signs or a pickup bar?
+### Can I write lyrics, repeat signs or a pickup bar?
 
 Lyrics: no, they belong in MusicXML or a separate text file. Dynamics,
 accents, staccato, tenuto, fermata, palm mute, harmonics, bends and legato are
-supported as modifiers. Repeat signs and pickup bars are not part of the format
-— write the bars out, or start the piece on a shortened first section.
+supported as modifiers. Repeat signs and pickup bars are not part of the
+format: write the bars out, or start the piece with a shorter first section.
 
 ## Tools and conversion
 
@@ -106,8 +107,8 @@ errors, 2 means the input file could not be read.
 
 ### Do I need to install anything?
 
-Python 3.9 or newer. The reference implementation is pure standard library: no
-`pip install`, no external packages.
+Python 3.9 or newer. The reference implementation uses only the standard
+library: no `pip install`, no external packages.
 
 ### Can I convert MIDI back to NTX?
 
@@ -117,38 +118,42 @@ the result would be guesswork. Write NTX, export MIDI.
 ### The MIDI plays but sounds wrong. Why?
 
 MIDI carries only program numbers and notes. Check `gm` (instrument) and
-`instrument` on each track, and remember that pitches are sounding pitch, not
-written pitch: guitar is written an octave higher than it sounds.
+`instrument` on each track, and remember that pitches are sounding pitch:
+guitar is written an octave higher than it sounds.
 
-### MusicXML opens with wrong enharmonics. Why?
+### MusicXML opens with the wrong enharmonics. Why?
 
-The key signature does not alter pitches, so spell every accidental explicitly.
-`Bb4` and `A#4` are different notes in NTX and may render differently.
+The key signature does not alter pitches, so spell every accidental
+explicitly. `Bb4` and `A#4` are different notes in NTX and may render
+differently.
 
 ## Errors
 
-### `error: E-000: Expecting value: line 2 column 1`
+### `Expecting value: line 2 column 1`
 
-The file is not valid JSON. Usually it means a stray line before the object —
-a ` ```json ` fence copied from a chat, an explanatory sentence, or a byte
-order mark. The first non-space character must be `{`. Check with:
+The file is not valid JSON. Usually it means a stray line before the object: a
+``` fence copied from a chat, an explanatory sentence, or a byte order mark.
+The first non-space character must be `{`. Check with:
 
 ```bash
 head -3 song.ntx
 python -c "import json; json.load(open('song.ntx', encoding='utf-8-sig'))"
 ```
 
-### `error: V-0xx: ... sums to 7/2, bar is 4`
+The second command strips a byte order mark; if it succeeds, re-save the file
+as UTF-8 without BOM.
+
+### `... sums to 7/2, bar is 4`
 
 That bar's voice is too short or too long. The message gives the track path,
-the bar and the voice. Count the durations again, then re-check the `changes`
+the bar and the voice. Count the durations again, then check the `changes`
 array in case the time signature changed near that bar.
 
 ### The validator reports many errors on one track. Should I fix them one by one?
 
 Rewrite the whole track array instead. Fixing bar 12 often shifts bar 13.
-Paste the error list into the chat with your model and ask for the full array
-back.
+Paste the error list back into the chat with your model and ask for the full
+array.
 
 ### Can I ignore warnings?
 
@@ -159,44 +164,59 @@ file; use plain `--validate` while sketching.
 
 ### Which prompt do I give the model?
 
-`llm/specification.txt` from this repository, attached to the chat before your
-request. Then ask for a genre and a mood, and type "next" after each step.
+[`llm/specification.txt`](llm/specification.txt), attached to the chat before
+your request. Then ask for a genre and a mood, and type "next" after each
+step.
 
 ### The model writes all tracks at once and gets confused. How do I stop it?
 
 The prompt asks for one track per reply. If it ignores that, say "only gtr1
 now" or "one track per message". Shorter requests give better music.
 
-### How do I join the separate JSON blocks into one file?
+### How do I join the separate track replies into one file?
 
-```bash
-python tools/assemble.py skeleton.json song.ntx gtr1.json gtr2.json bass.json drums.json
+Ask the model for the complete document: send "assemble" and it re-emits the
+skeleton with every `measures` array filled in.
+
+Or merge by hand, which is reliable for four tracks. Each track reply looks
+like:
+
+```json
+{"gtr1": ["bar 1", "bar 2", "bar 3"]}
 ```
 
-Then validate and convert. The assembler refuses to merge if a track id is
-missing or the bar counts disagree.
+Open the skeleton in a text editor, find the track whose `"id"` is `"gtr1"`,
+and replace its empty `"measures": []` with the array from the reply,
+including the outer `[` and `]`. Repeat for each track, then validate:
+
+```bash
+python -m ntx4 song.ntx --validate --strict
+```
+
+A missing or extra bar in any track shows up here as a bar-count or duration
+error, which tells you which array was pasted wrong.
 
 ### The model's music is technically valid but boring. What helps?
 
 Be specific: name a reference groove, a tempo, a rhythmic figure, or a chord
-progression. Ask for a section-by-section plan first and correct the plan
+progression. Ask for a section-by-section plan first, and correct the plan
 before any notes are written.
 
 ## Licensing and contributing
 
 ### Can I use NTX 4 in a commercial project?
 
-Check `LICENSE` in this repository. The code and the specification are
-licensed separately; both permit commercial use with attribution.
+See [LICENSE](LICENSE). The code and the specification are licensed
+separately; both permit commercial use with attribution.
 
 ### Can I write my own converter or editor?
 
-Yes. The specification is the contract, and the reference implementation is the
-test for it. If your tool disagrees with the reference on a valid file, that is
-a bug worth reporting.
+Yes. The specification is the contract, and the reference implementation is
+the test for it. If your tool disagrees with the reference on a valid file,
+that is a bug worth reporting.
 
 ### How do I report a problem?
 
 Open an issue with the smallest `.ntx` file that reproduces it, the exact
-command you ran, and the full output. A five-bar file is far more useful than a
-forty-bar one.
+command you ran, and the full output. A five-bar file is far more useful than
+a forty-bar one.
