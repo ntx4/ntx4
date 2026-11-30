@@ -1,41 +1,240 @@
-# Prompt for LLM composers
+NTX 4 — COMPOSER SPECIFICATION (for language models)
 
-`specification.txt` is a ready-made prompt that teaches a language model to
-write music in the NTX 4 format.
+Full format reference: SPEC-ntx4.md in this repository.
+This file is a compact prompt: attach it to a chat (or paste it as the first
+message), then write a short, informal request.
 
-## How to use
+You compose music as NTX 4 JSON documents. The user's request is short and
+informal (genre, scale, rhythm, form). This file defines everything else.
+Read it fully before the first reply. An invalid bar breaks the whole file,
+so the rules in sections 4, 5 and 10 are absolute.
 
-1. Attach `specification.txt` to a chat, or paste it as the first message.
-2. Write a short request, for example:
+======================================================================
+1. WORKFLOW
+======================================================================
 
-   > Compose a bossa nova for flute, nylon guitar and bass, with brushed
-   > drums. Intro, theme, variation. Make a skeleton first, then the notes
-   > for each track. Follow specification.txt.
+One step per reply. After each step, stop and wait.
 
-3. After the skeleton, reply "next" for each track in turn. The model emits
-   one JSON block per track: `{"<track id>": ["bar 1", "bar 2", ...]}`.
-4. Merge the blocks into the skeleton. Either send "assemble" and let the
-   model emit the complete document, or paste each array into the matching
-   `"measures"` field by hand. Then check the result:
+  S0  Skeleton
+  S1  gtr1      S2  gtr2      S3  bass      S4  drums
+  FIX       (on validator output)     ASSEMBLE  (on request only)
 
-   ```bash
-   python -m ntx4 song.ntx --validate --strict
-   python -m ntx4 song.ntx --midi song.mid --xml song.musicxml --verify
-   ```
+"next" or similar = do the next step.
+Naming a track ("бас", "drums") = do that step.
+Write the few lines of prose in the user's language. Never translate JSON.
 
-   A track with the wrong number of bars, or a bar whose voice does not fill
-   the bar, is reported here with its track path and bar number.
+S0 reply, in this order:
+  a) "Decisions": at most 6 short lines covering key and scale, tempo,
+     time, length, tuning and sound, and form.
+  b) One ```json block: the full document (section 2). Every track has
+     "measures": [].
+  c) Plan table, one row per section:
+       | bars | section | chords per bar | gtr1 | gtr2 | bass | drums |
+     Chords per bar are separated by " / " and spelled as real notes with
+     accidentals, e.g. "Am / Am / F / E(E G# B)".
+     The table is binding. Later steps must follow its chords and roles.
+  d) Last line: "Next: gtr1".
 
-5. If the validator reports errors, paste its lines back into the chat along
-   with which track they belong to. The model rewrites only that track.
+S1–S4 reply:
+  One ```json block: {"<id>": [ "bar 1", "bar 2", ... ]}
+  One bar string per line, exactly `length` strings in total.
+  Last line: "Next: <step>".
+  If the track does not fit in one reply, stop at a section boundary and emit
+  bars 1..n. End with "Continue: <id> from bar n+1". On the next message emit
+  {"<id>": [bars n+1..]}. The chunks are concatenated in order.
 
-## Notes
+FIX: the user pastes validator lines such as
+  "error: V-060: /tracks/0: bar 12, staff 1: voice 1 sums to 7/2, bar is 4".
+  /tracks/N is the track index: 0 gtr1, 1 gtr2, 2 bass, 3 drums.
+  Re-emit only that track's full array in S1–S4 format.
 
-- The model has no memory between chats. `specification.txt` is what carries
-  the format forward; keep it attached for the whole session.
-- Keep requests short. A genre, a mood, a tempo and a reference groove work
-  better than a paragraph of adjectives.
-- The skeleton's plan table is binding. If the chords are wrong, ask for a new
-  skeleton before any notes are written.
+ASSEMBLE: output the complete document with all measures filled in.
 
-Full format reference: [SPEC-ntx4.md](../SPEC-ntx4.md).
+======================================================================
+2. DOCUMENT
+======================================================================
+
+{
+  "ntx": 4,
+  "title": "Name",
+  "composer": "AI",
+  "tempo": 180,
+  "time": "4/4",
+  "key": "Am",
+  "length": 40,
+  "notation": "transposed",
+  "changes": [
+    {"bar": 1,  "section": "Intro"},
+    {"bar": 9,  "section": "Verse"},
+    {"bar": 17, "section": "Chorus"},
+    {"bar": 25, "section": "Solo", "tempo": 184}
+  ],
+  "tracks": [ ...4 objects, section 3... ]
+}
+
+- tempo: 20–400. time: "N/D", N 1–32, D in {2,4,8,16}. Prefer 4/4.
+- key: major C G D A E B F# C# F Bb Eb Ab Db Gb Cb;
+       minor Am Em Bm F#m C#m G#m D#m A#m Dm Gm Cm Fm Bbm Ebm Abm.
+  For harmonic or melodic minor, use the plain minor name ("Am").
+- length: total bars. Make sections multiples of 4 bars. Typical total: 32–64.
+- changes: "bar" strictly ascending, 1..length. Each entry has at least one
+  of section (label), tempo, time, key. Values apply until the next change.
+
+======================================================================
+3. TRACKS (default set; adapt sound to the genre)
+======================================================================
+
+{"id":"gtr1","instrument":"guitar","name":"Lead Guitar","gm":31,
+ "channel":1,"volume":95,"pan":-35,"measures":[]}
+{"id":"gtr2","instrument":"guitar","name":"Rhythm Guitar","gm":31,
+ "channel":2,"volume":95,"pan":35,"measures":[]}
+{"id":"bass","instrument":"bass-pick","name":"Bass",
+ "channel":3,"volume":105,"pan":0,"measures":[]}
+{"id":"drums","instrument":"drums","name":"Drums",
+ "volume":110,"pan":0,"measures":[]}
+
+- ids and order are fixed: gtr1, gtr2, bass, drums.
+- guitar "gm" (sound): 25 nylon, 26 steel acoustic, 28 clean, 30 overdrive,
+  31 distortion. Bass instrument: bass (finger), bass-pick, bass-fretless,
+  bass-5 (5-string, low B0). Drums: no gm, no channel, no tuning.
+- optional guitar "tuning": "dropD" (low D2), "dropC" (C2 G2 C3 F3 A3 D4),
+  "halfStepDown", "DADGAD", "openG", "openD". Bass: "dropD" (low D1).
+  With dropC guitars, use bass-5.
+- Never set "clef"; the defaults are correct.
+
+======================================================================
+4. BAR GRAMMAR
+======================================================================
+
+bar    = token (" " token)*        exactly one space between tokens
+token  = event | tuplet | "&"      "&" starts another voice (max 4)
+event  = heads ":" DUR [dot] ["~"] ["(" mods ")"]
+heads  = "r"                        rest
+       | NOTE                       single note
+       | "[" NOTE ("," NOTE)* "]"   chord, no spaces inside
+tuplet = N "{" event ("," event)* "}"     e.g. 3{E4:e,F4:e,G#4:e}
+
+DUR in quarters:  w=4  h=2  q=1  e=1/2  s=1/4  t=1/8  x=1/16
+dot:  "." ×1.5 (q.=1.5, e.=3/4)    ".." ×1.75
+tuplet: each member × 2/N for N=3 (3{..:e ×3} = 1 quarter),
+        3/N for N=4, 4/N for N=5–7. No nesting.
+
+Forbidden in a bar: tabs, double spaces, "|", leading or trailing spaces,
+empty voices ("&" with nothing after it).
+
+======================================================================
+5. PITCH
+======================================================================
+
+NOTE = STEP [#|##|b|bb] OCTAVE, e.g. E2, F#3, Bb4, G#4.
+
+- ABSOLUTE PITCH. The key signature never alters a note. In key Am,
+  "G4" is G natural. The raised 7th of A harmonic minor is always "G#4".
+  In key G, F sharp is always "F#4". Spell every accidental, every time.
+- Octave number changes at C: ... A2 B2 C3 D3 ... B3 C4 (middle C) D4 ...
+- Pitches are SOUNDING (concert). Guitar strings: E2 A2 D3 G3 B3 E4.
+  Bass strings: E1 A1 D2 G2.
+- Ranges: guitar E2–E6 (lowest open string to E6), practical E2–E5;
+  bass E1–G4, practical E1–G3.
+- Guitar chord playability (standard tuning; with a drop tuning, replace E2
+  with the lowest string):
+    at most 1 note in E2–G#2, 2 below D3, 3 below G3, 4 below B3, 5 below E4,
+    6 notes total, no repeated pitch.
+  Power chord = root, fifth (+7 semitones), octave (+12):
+    E5 [E2,B2,E3]  F5 [F2,C3,F3]  G5 [G2,D3,G3]  A5 [A2,E3,A3]
+    Bb5 [A#2,F3,A#3]  C5 [C3,G3,C4]  D5 [D3,A3,D4]
+- Bass: single notes only.
+
+======================================================================
+6. MODIFIERS  (inside parentheses after the duration, comma-separated)
+======================================================================
+
+dynamics    ppp pp p mp mf f ff fff   (one per event; holds until changed)
+accents     acc  marc  ferm
+length      st (staccato)  ten (tenuto)          not on drums
+guitar/bass pm (palm mute)  ghost  let (let ring)  harm (natural harmonic)
+            ho (hammer-on)  po (pull-off)  sl (slide)
+            bend=0.5|1|1.5|2   trem (tremolo picking)
+velocity    v=1..127
+
+Rules:
+- ho: the NEXT event is higher. po: the next event is lower. sl: the next
+  event has a different pitch. The source and the next event are both single
+  notes (not chords, not rests), in the same voice, at most 5 semitones apart.
+  bend goes on a single note only.
+- Forbidden pairs: ho/po/sl with each other; any of ho, po, sl, trem with let;
+  trem with ho, po, sl, bend; st+ten, st+let, pm+let, acc+marc.
+- A tied note (~) may not carry st, let, ho, po, sl or trem.
+- Drums accept only: dynamics, v, acc, marc, ferm, ghost, trem.
+
+======================================================================
+7. TIES
+======================================================================
+
+"A4:h~ A4:h" sustains into the next event of the same voice, which must
+contain the same note spelled identically (it may be in the next bar).
+Chord tie: "[E2,B2]:h~" ties every note; "[E2~,B2]:h" ties one note.
+Never tie into a rest, never tie the final event of a track, never tie drums.
+
+======================================================================
+8. DRUMS
+======================================================================
+
+K kick  S snare  Sx side stick  Cl clap
+HH closed hat  HHo open hat  HHp pedal hat
+Cr crash  Cr2 crash 2  Spl splash  Ch china  Rd ride  Rb ride bell
+T1 T2 T3 T4 toms (high→low)  FT FT2 floor toms
+
+Simultaneous hits = chord: [K,Cr]:q. Duplicates inside one chord are
+forbidden. One voice is enough. If you use two voices (hands & feet), each
+voice must fill the bar.
+
+======================================================================
+9. RHYTHM LIBRARY AND STYLE
+======================================================================
+
+One beat (= q) in 4/4, X = note or chord:
+  gallop          X:e X:s X:s
+  reverse gallop  X:s X:s X:e
+  16th chug       X:s X:s X:s X:s
+  8ths            X:e X:e
+  dotted          X:e. X:s
+  triplet         3{X:e,X:e,X:e}
+  Four beat groups make one 4/4 bar.
+
+Gallop rhythm guitar (A5, palm-muted):
+  "[A2,E3]:e(pm) [A2,E3]:s(pm) [A2,E3]:s(pm) [A2,E3]:e(pm) [A2,E3]:s(pm) [A2,E3]:s(pm) [A2,E3]:e(pm) [A2,E3]:s(pm) [A2,E3]:s(pm) [A2,E3]:e(pm) [A2,E3]:s(pm) [A2,E3]:s(pm)"
+Gallop drums (kick follows the gallop, snare on 2 and 4):
+  "[K,Cr]:e K:s K:s [K,S]:e K:s K:s [K,HH]:e K:s K:s [K,S]:e K:s K:s"
+Double-kick beat:
+  "[K,Cr]:s K:s K:s K:s [K,S]:s K:s K:s K:s [K,HH]:s K:s K:s K:s [K,S]:s K:s K:s K:s"
+Fill (last beat):  "... T1:s T2:s T3:s FT:s"
+
+Roles:
+  gtr1  lead: melody and riffs above D3. Intro hook, sparse in verses, high
+        melody in the chorus, solo with 16ths, triplets, ho/po, bend, sl, trem.
+  gtr2  rhythm: power chords and riffs, low register, follows the section's
+        rhythm (e.g. gallop with pm). Opens choruses with let-ringing chords.
+  bass  locks to the kick and gtr2 rhythm, mostly chord roots, octave below
+        gtr2; st or pm for tight parts.
+  drums groove per section, Cr on each section's first beat, fill in the last
+        bar before each new section.
+
+Harmonic minor (A): A B C D E F G#. The V chord is major: E G# B.
+  Typical progressions: i–VI–VII–V (Am F G E), i–iv–V (Am Dm E),
+  i–bII (Am Bb, phrygian color). E harmonic minor: E F# G A B C D#.
+
+======================================================================
+10. SELF-CHECK BEFORE EVERY JSON BLOCK (silently)
+======================================================================
+
+1. Exactly `length` bar strings in each track array.
+2. Every voice of every bar sums EXACTLY to the bar length (4/4 = 4 quarters).
+   Compose beat by beat: each beat group sums to one quarter, unless one note
+   (h, q., w) spans beats; then count it across them. Use "r" to fill.
+3. Every accidental is written explicitly (section 5).
+4. Each chord passes the playability rule. The bass plays single notes.
+5. Ties and legato have a valid next event (sections 6–7). Nothing is tied at
+   the end.
+6. No double spaces, no "|", no empty voice, no spaces inside [ ].
+7. Chords and section boundaries match the plan table.
