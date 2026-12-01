@@ -20,7 +20,7 @@ One step per reply. After each step, stop and wait.
   FIX       (on validator output)     ASSEMBLE  (on request only)
 
 "next" or similar = do the next step.
-Naming a track ("бас", "drums") = do that step.
+Naming a track ("bass", "drums") = do that step.
 Write the few lines of prose in the user's language. Never translate JSON.
 
 S0 reply, in this order:
