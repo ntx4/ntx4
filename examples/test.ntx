@@ -1,0 +1,49 @@
+{
+  "ntx": 4,
+  "title": "Test",
+  "composer": "NTX example",
+  "tempo": 144,
+  "time": "4/4",
+  "key": "Am",
+  "length": 8,
+  "changes": [
+    {"bar": 1, "section": "Theme"},
+    {"bar": 5, "section": "Variation"}
+  ],
+  "tracks": [
+    {
+      "id": "lead",
+      "instrument": "flute",
+      "name": "Comet Lead",
+      "volume": 100,
+      "pan": 15,
+      "measures": [
+        "A4:e(mp) C5:e E5:q E5:e D5:e C5:q",
+        "A4:e C5:e F5:q E5:e C5:e A4:q",
+        "G4:e C5:e E5:e G5:e E5:q D5:e C5:e",
+        "B4:e D5:e G5:q D5:e B4:e G4:q",
+        "A4:e(mf) C5:e E5:q E5:e D5:e C5:e E5:e",
+        "F5:e E5:e C5:q A4:e C5:e F5:q",
+        "D5:e F5:e A5:q G5:e F5:e E5:e D5:e",
+        "B4:e G#4:e E4:e G#4:e A4:h"
+      ]
+    },
+    {
+      "id": "bass",
+      "instrument": "bass-acoustic",
+      "name": "Octave Bass",
+      "volume": 90,
+      "pan": -10,
+      "measures": [
+        "A2:q(mp) A3:q E3:q A3:q",
+        "F2:q F3:q C3:q F3:q",
+        "C3:q C4:q G3:q C4:q",
+        "G2:q G3:q D3:q G3:q",
+        "A2:q A3:q E3:q A3:q",
+        "F2:q F3:q C3:q F3:q",
+        "D3:q D4:q A3:q D4:q",
+        "E3:q B2:q A2:h"
+      ]
+    }
+  ]
+}
